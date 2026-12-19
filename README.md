@@ -1,5 +1,8 @@
 # ESP32-S3-Box Lite Audio Player — LVGL & ESP-IDF
 
+[Hardware photos of the ESP32 DevKit V1 / MP3-TF UART build](docs/hardware-photos.md).
+
+
 A visual audio player built with **ESP32-S3-Box Lite**, **ESP-IDF**, and **LVGL** (designed with **SquareLine Studio**). Navigate through a playlist of animal sounds and images stored in **SPIFFS**, play/pause MP3 audio, and adjust or mute the volume using the devkit's physical buttons with real-time visual feedback on the LCD.
 
 > For detailed class architecture, SquareLine Studio UI steps, SPIFFS metadata, C++ APIs, troubleshooting, and future ideas, see [Documentation](docs/DOCUMENTATION.md).
