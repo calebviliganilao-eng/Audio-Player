@@ -34,6 +34,16 @@ The four titles, durations and monochrome covers are embedded in `include/track_
 
 To inspect MP3 tags and durations on a mounted card, install `mutagen==1.47.0` and run `python tools/inspect_card_music.py E:/`. Confirm playback order separately.
 
-## Tests
+## PlatformIO verification
 
-`pio test -e native_tests` requires a native C++ compiler.
+Run these commands from the project folder. The native tests require a C++ compiler.
+
+```powershell
+pio test -e native_tests
+pio check
+pio run
+```
+
+All seven native tests passed. Static analysis passed with dependency warnings, and the firmware built for the ESP32 DevKit V1.
+
+![Screenshot of PlatformIO results showing seven passing tests, a passing static check, and a successful ESP32 build](docs/platformio-results.png)
