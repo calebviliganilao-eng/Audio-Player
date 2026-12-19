@@ -101,3 +101,4 @@ A visual audio player built with **ESP32-S3-Box Lite**, **ESP-IDF**, and **LVGL*
 4. **Double-click** the middle button to focus the **volume bar** (turns red), then adjust or mute the volume.
 5. **Double-click** again to return to **playlist mode** and play a sound to verify the new volume level.
 
+---
