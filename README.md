@@ -1,49 +1,100 @@
-# Audio Player
+# ESP32-S3-Box Lite Audio Player — LVGL & ESP-IDF
 
-ESP32 DevKit V1 / WROOM-32 controls an MP3-TF-16P V3.0 over UART. The module reads the microSD in its own slot. The SSD1306 OLED displays the selected track, cover and timer.
+A visual audio player built with **ESP32-S3-Box Lite**, **ESP-IDF**, and **LVGL** (designed with **SquareLine Studio**). Navigate through a playlist of animal sounds and images stored in **SPIFFS**, play/pause MP3 audio, and adjust or mute the volume using the devkit's physical buttons with real-time visual feedback on the LCD.
 
-## Wiring
+> For detailed class architecture, SquareLine Studio UI steps, SPIFFS metadata, C++ APIs, troubleshooting, and future ideas, see [Documentation](docs/DOCUMENTATION.md).
 
-| ESP32 | Module |
-|---|---|
-| GPIO17 (TX2) | MP3-TF RX through 1 kΩ |
-| GPIO16 (RX2) | MP3-TF TX |
-| GND | MP3-TF GND |
-| GPIO21 | OLED SDA |
-| GPIO22 | OLED SCL |
-| 3V3 / GND | OLED VCC / GND |
-| GPIO32 / 33 / 14 | Left / middle / right buttons, each to GND |
+---
 
-Power MP3-TF VCC only at the voltage verified for your exact board. Connect the speaker across SPK1 and SPK2. Neither speaker lead connects to GND. Keep the previously overheated SPI SD reader disconnected.
+## Features
 
-## Build and upload
+- **Playlist Navigation:** Browse forward and backward through audio tracks stored in flash (`spiffs/`), updating the animal image and title on the LCD automatically.
+- **Audio Playback Control:** Play/pause MP3 audio with dynamic button labels (`Play` / `Pause`).
+- **Volume Control:** Increase, decrease (in steps of `10`), or mute/unmute the volume with a visual progress bar.
+- **Dual-Mode Button Control:** Double-click the middle button to toggle focus between **Playlist Control** and **Volume Control**. The active control highlights in **red**.
+- **Graphical UI (LVGL):** Designed in SquareLine Studio and rendered on the ESP32-S3-Box Lite 320×240 LCD display.
 
-Install VS Code with PlatformIO. In the project terminal run
+---
 
-```powershell
-pio run -e esp32doit-devkit-v1
-pio run -e esp32doit-devkit-v1 -t upload --upload-port COM3
-pio device monitor -p COM3 -b 115200
+## Hardware & Software Requirements
+
+### Hardware
+- **1× ESP32-S3-Box Lite** (no touchscreen — controlled via the 3 front physical buttons)
+
+### Software & Tools
+- **Visual Studio Code** & **ESP-IDF** command-line tools (`idf.py`)
+- **SquareLine Studio** (optional — UI files are already exported in `main/`)
+- Reference repository: `https://github.com/PacktPublishing/Developing-IoT-Projects-with-ESP32-2nd-edition/tree/main/ch5/audio_player`
+
+---
+
+## Button Controls
+
+| Button | Playlist Mode (Default) | Volume Mode |
+| :--- | :--- | :--- |
+| **Left Button** | Previous Track | Volume Down (`-10`) |
+| **Middle Button (Click)** | Play / Pause | Mute / Unmute |
+| **Middle Button (Double-Click)** | Switch to **Volume Mode** (bar turns red) | Switch to **Playlist Mode** (Play button turns red) |
+| **Right Button** | Next Track | Volume Up (`+10`) |
+
+---
+
+## Repository Structure
+
+```text
+.
+├── README.md
+├── docs/
+│   └── DOCUMENTATION.md
+├── CMakeLists.txt
+├── partitions.csv            # 1 MB factory app + 3 MB SPIFFS storage partition
+├── sdkconfig                 # Flash size, LVGL FS letter ('S'), SPIRAM, etc.
+├── gui_design/               # SquareLine Studio project & icon assets
+├── spiffs/
+│   ├── info.json             # Playlist metadata (animal name, .mp3, .png)
+│   ├── dog.mp3 / dog.png
+│   ├── donkey.mp3 / donkey.png
+│   ├── goose.mp3 / goose.png
+│   └── sheep.mp3 / sheep.png
+└── main/
+    ├── CMakeLists.txt
+    ├── audio_player.cpp      # app_main entry point
+    ├── AppAudio.hpp          # Audio playback, mute & volume control
+    ├── AppButton.hpp         # Button event queue & callbacks
+    ├── AppNav.hpp            # JSON playlist parser & navigation
+    ├── AppUi.hpp             # LVGL task, event handling & UI updates
+    ├── json.hpp              # nlohmann-json single-header library
+    └── ui*.c / ui*.h         # SquareLine Studio generated UI files
 ```
 
-Change COM3 to the actual port. Stop the monitor with Ctrl+C before uploading.
+---
 
-## Tracks
+## Quick Start
 
-The four titles, durations and monochrome covers are embedded in `include/track_metadata.hpp` and `include/track_covers.hpp`. They map to MP3-TF track numbers. The UART does not return filenames or total durations. Match the module's actual playback order to the metadata.
-
-To inspect MP3 tags and durations on a mounted card, install `mutagen==1.47.0` and run `python tools/inspect_card_music.py E:/`. Confirm playback order separately.
-
-## PlatformIO verification
-
-Run these commands from the project folder. The native tests require a C++ compiler.
-
-```powershell
-pio test -e native_tests
-pio check
-pio run
+1. **Activate ESP-IDF:**
+   
+```bash
+   source $HOME/esp/esp-idf/export.sh
+   
 ```
+2. **Verify Project Files:**
+   - Ensure `EXTRA_COMPONENT_DIRS` in the root `CMakeLists.txt` points to the `components/` directory containing the ESP32-S3-Box Lite BSP.
+   - Confirm `partitions.csv`, `sdkconfig`, and the `spiffs/` folder are present in the project root.
+3. **Build, Flash & Monitor:**
+   
+```bash
+   idf.py erase-flash clean flash monitor
+   
+```
+   *(If you modify `CMakeLists.txt`, `sdkconfig`, or `partitions.csv` and hit issues, run `idf.py erase-flash fullclean flash monitor`.)*
 
-All seven native tests passed. Static analysis passed with dependency warnings, and the firmware built for the ESP32 DevKit V1.
+---
 
-![Screenshot of PlatformIO results showing seven passing tests, a passing static check, and a successful ESP32 build](docs/platformio-results.png)
+## Testing
+
+1. Press the **middle button** to play the dog sound; press again to pause.
+2. Confirm the button label automatically returns to **`Play`** when playback finishes.
+3. Press the **left** and **right** buttons to cycle through animals and confirm the image and label update.
+4. **Double-click** the middle button to focus the **volume bar** (turns red), then adjust or mute the volume.
+5. **Double-click** again to return to **playlist mode** and play a sound to verify the new volume level.
+
